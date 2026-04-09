@@ -1,0 +1,15 @@
+import type { NextFunction , Request ,Response } from "express";
+interface IError extends Error{
+    statusCode: number;
+
+}
+export const globalErrorHandler = (err: IError, req: Request, res: Response, next: NextFunction) => {
+    const status = err.statusCode || 500;
+    return res.status(status).json({
+        message: err.message || "Internal Server Error",
+        cause: err.cause,
+        stack: err.stack,
+        err
+    }
+)
+}
