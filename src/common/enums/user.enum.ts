@@ -5,10 +5,14 @@ export enum GenderEnum {
 
 
 export enum RoleEnum {
-  USER = "0",
-  ADMIN = "1"
+  USER ,
+  ADMIN
 }
 export enum ProviderEnum {
    SYSTEM,
     GOOGLE
+}
+export enum LogoutEnum{
+  ALL,
+  only
 }

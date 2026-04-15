@@ -1,6 +1,7 @@
 import { createClient } from "redis"
 import {REDIS_URI} from "../config/config.service.js"
- export const redisclient = createClient({
+import {RedisClientType} from '@redis/client'
+ export const redisclient: RedisClientType = createClient({
   url: REDIS_URI as string
 });
 export const redisconnection = async () => {

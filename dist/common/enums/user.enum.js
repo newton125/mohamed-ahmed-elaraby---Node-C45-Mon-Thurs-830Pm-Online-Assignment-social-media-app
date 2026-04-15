@@ -5,11 +5,16 @@ export var GenderEnum;
 })(GenderEnum || (GenderEnum = {}));
 export var RoleEnum;
 (function (RoleEnum) {
-    RoleEnum["USER"] = "0";
-    RoleEnum["ADMIN"] = "1";
+    RoleEnum[RoleEnum["USER"] = 0] = "USER";
+    RoleEnum[RoleEnum["ADMIN"] = 1] = "ADMIN";
 })(RoleEnum || (RoleEnum = {}));
 export var ProviderEnum;
 (function (ProviderEnum) {
     ProviderEnum[ProviderEnum["SYSTEM"] = 0] = "SYSTEM";
     ProviderEnum[ProviderEnum["GOOGLE"] = 1] = "GOOGLE";
 })(ProviderEnum || (ProviderEnum = {}));
+export var LogoutEnum;
+(function (LogoutEnum) {
+    LogoutEnum[LogoutEnum["ALL"] = 0] = "ALL";
+    LogoutEnum[LogoutEnum["only"] = 1] = "only";
+})(LogoutEnum || (LogoutEnum = {}));

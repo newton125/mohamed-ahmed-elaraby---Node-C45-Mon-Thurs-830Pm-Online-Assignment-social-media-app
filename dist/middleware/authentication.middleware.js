@@ -12,7 +12,10 @@ export const authentication = (tokenType = TokenTypeEnum.Access) => {
         switch (schema) {
             case "Basic":
                 const [email, password] = Buffer.from(credentials, 'base64')?.toString()?.split(":") || [];
-                await AuthenticationService.login({ email, password }, `${req.protocol}://${req.host}`);
+                await AuthenticationService.login({
+                    email: email,
+                    password: password
+                }, `${req.protocol}://${req.get("host")}`);
                 break;
             default:
                 const { user, decoded } = await decodeToken({ token: credentials, tokenType });

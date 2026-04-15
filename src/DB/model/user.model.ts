@@ -16,7 +16,7 @@ const userSchema = new Schema<IUser>({
     profilepicture:{ type: String },
     profilecoverpicture:{ type: [String] },
 gender:{ type: Number, enum: GenderEnum ,default:GenderEnum.MALE },
-role:{ type: String, enum: RoleEnum,default: RoleEnum.USER},
+role:{ type: Number, enum: RoleEnum,default: RoleEnum.USER},
 provider:{ type: Number, enum: ProviderEnum,default: ProviderEnum.SYSTEM},
 
 changeCredentialsTime:{ type:Date },

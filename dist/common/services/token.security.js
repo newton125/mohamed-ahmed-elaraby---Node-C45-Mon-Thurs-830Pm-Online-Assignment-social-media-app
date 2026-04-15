@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { NotFoundException, BadRequestException, UnauthorizedException } from "../../common/exception/index.js";
 import { RoleEnum, TokenTypeEnum } from "../../common/enums/index.js";
 import { randomUUID } from "node:crypto";
-import { get, revokeTokenKey } from "./redis.service.js";
+import redis from "./redis.service.js";
 import { UserModel } from "../../DB/model/user.model.js";
 export const generateToken = async ({ payload = {}, secret = user_access_token_secret, options = {} }) => {
     return jwt.sign(payload, secret, options);
@@ -47,7 +47,7 @@ export const decodeToken = async ({ token, tokenType = TokenTypeEnum.Access }) =
     if (tokenType !== tokenApproach) {
         throw new BadRequestException("Unexpected token mechanism");
     }
-    if (jti && await get(revokeTokenKey({ userId: sub, jti: jti }))) {
+    if (jti && await redis.get(redis.revokeTokenKey({ userId: sub, jti: jti }))) {
         throw new UnauthorizedException("Invalid login session");
     }
     const secret = await getTokenSignture({
@@ -76,7 +76,7 @@ export const createloginCredentials = async (user, issuer) => {
         secret: accessSignature,
         options: {
             issuer,
-            audience: [TokenTypeEnum.Access.toString(), user.role.toString()],
+            audience: [TokenTypeEnum.Access, user.role],
             expiresIn: access_token_expires_in,
             jwtid
         }
@@ -89,7 +89,7 @@ export const createloginCredentials = async (user, issuer) => {
         secret: refreshSignature,
         options: {
             issuer,
-            audience: [TokenTypeEnum.Refresh.toString(), user.role.toString()],
+            audience: [TokenTypeEnum.Refresh, user.role],
             expiresIn: refresh_token_expires_in,
             jwtid
         }

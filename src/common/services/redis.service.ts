@@ -1,55 +1,9 @@
 import { redisclient } from "../../DB/db.redis.js";
+import { EmailEnum } from "../enums/email.enum.js";
+import { Types } from "mongoose";
 
 /* =========================
    🔐 Keys Builders
-========================= */
-
-export const revokeTokenKey = ({
-  userId,
-  jti,
-}: {
-  userId: number;
-  jti: string;
-}): string => {
-  return `RevokeToken::${userId}::${jti}`;
-};
-
-export const otpKey = ({
-  email,
-  subject = "ConfirmEmail",
-}: {
-  email: string;
-  subject?: string;
-}): string => {
-  return `OTP::User::${email}::${subject}`;
-};
-
-export const blockOtpKey = ({
-  email,
-  subject = "ConfirmEmail",
-}: {
-  email: string;
-  subject?: string;
-}): string => {
-  return `OTP::User::${email}::${subject}::Block`;
-};
-
-export const maxAttemptOtpKey = ({
-  email,
-  subject = "ConfirmEmail",
-}: {
-  email: string;
-  subject?: string;
-}): string => {
-  return `OTP::User::${email}::${subject}::MaxTrial`;
-};
-
-export const baseRevokeTokenKey = (userId: number): string => {
-  return `RevokeToken::${userId}`;
-};
-
-/* =========================
-   🔧 Redis Operations
 ========================= */
 
 interface SetOptions {
@@ -57,8 +11,51 @@ interface SetOptions {
   value: unknown;
   ttl?: number;
 }
+type RedisKeyType ={email:string,subject?:EmailEnum}
+export class RedisService {
+  constructor(){
 
-export const set = async ({
+  }
+  revokeTokenKey = ({
+  userId,
+  jti,
+}: {
+  userId: Types.ObjectId | string,
+  jti: string
+}): string => {
+  return `RevokeToken::${userId}::${jti}`;
+};
+
+  otpKey = ({
+  email,
+  subject = EmailEnum.ConfirmEmail,
+}: RedisKeyType):string => {
+  return `OTP::User::${email}::${subject}`;
+};
+
+  blockOtpKey = ({
+  email,
+  subject = EmailEnum.ConfirmEmail,
+}: RedisKeyType):string=> {
+  return `OTP::User::${email}::${subject}::Block`;
+};
+
+  maxAttemptOtpKey = ({
+  email,
+  subject = EmailEnum.ConfirmEmail,
+}: RedisKeyType) :string=> {
+  return `OTP::User::${email}::${subject}::MaxTrial`;
+};
+
+  baseRevokeTokenKey = (userId: Types.ObjectId | string): string => {
+  return `RevokeToken::${userId}`;
+};
+
+/* =========================
+   🔧 Redis Operations
+========================= */
+
+  set = async ({
   key,
   value,
   ttl,
@@ -76,7 +73,7 @@ export const set = async ({
   }
 };
 
-export const update = async ({
+ update = async ({
   key,
   value,
   ttl,
@@ -85,16 +82,15 @@ export const update = async ({
     const exists = await redisclient.exists(key);
     if (!exists) return 0;
 
-    return await set({ key , value , ttl }
-      
-    );
+    return await this.set({ key, value, ...(ttl !== undefined && { ttl })})
   } catch (error) {
     console.log(`fail in redis update operation ${error}`);
     return null;
   }
 };
 
-export const get = async <T = unknown>(
+
+  get = async <T = unknown>(
   key: string
 ): Promise<T | string | null> => {
   try {
@@ -112,7 +108,7 @@ export const get = async <T = unknown>(
   }
 };
 
-export const ttl = async (key: string): Promise<number | null> => {
+  ttl = async (key: string): Promise<number | null> => {
   try {
     return await redisclient.ttl(key);
   } catch (error) {
@@ -121,7 +117,7 @@ export const ttl = async (key: string): Promise<number | null> => {
   }
 };
 
-export const exist = async (key: string): Promise<number | null> => {
+  exist = async (key: string): Promise<number | null> => {
   try {
     return await redisclient.exists(key);
   } catch (error) {
@@ -130,7 +126,7 @@ export const exist = async (key: string): Promise<number | null> => {
   }
 };
 
-export const expire = async ({
+  expire = async ({
   key,
   ttl,
 }: {
@@ -145,7 +141,7 @@ export const expire = async ({
   }
 };
 
-export const mGet = async (
+  mGet = async (
   keys: string[]
 ): Promise<(string | null)[] | null> => {
   try {
@@ -157,7 +153,7 @@ export const mGet = async (
   }
 };
 
-export const keys = async (
+  keys = async (
   prefix: string
 ): Promise<string[] | null> => {
   try {
@@ -168,7 +164,7 @@ export const keys = async (
   }
 };
 
-export const deleteKey = async (
+  deleteKey = async (
   keys: string[]
 ): Promise<number | null> => {
   try {
@@ -180,11 +176,13 @@ export const deleteKey = async (
   }
 };
 
-export const incr = async (key: string): Promise<number | null> => {
+ incr = async (key: string): Promise<number | null> => {
   try {
     return await redisclient.incr(key);
   } catch (error) {
     console.log(`fail in redis incr operation ${error}`);
     return null;
   }
-};
+}
+} 
+export default new RedisService()

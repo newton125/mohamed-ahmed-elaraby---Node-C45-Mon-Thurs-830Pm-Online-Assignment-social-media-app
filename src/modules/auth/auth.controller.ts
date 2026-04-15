@@ -71,5 +71,10 @@ async (req, res, next) => {
 
 
 })
+router.post("/signup/gmail", async (req, res, next) => {
+    const {status, Credential} = await authService.signupwithgmail(req.body.idToken,`${req.protocol}://${req.host}`)
+    
+    return successResponse({res,status: status,data:{...Credential}})
+})
 
 export default router;

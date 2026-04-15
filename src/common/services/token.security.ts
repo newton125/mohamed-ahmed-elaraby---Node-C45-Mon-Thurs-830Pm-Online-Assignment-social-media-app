@@ -12,11 +12,11 @@ import { UserRepository } from "../../DB/repository/user.repository.js"
 import { NotFoundException, BadRequestException, UnauthorizedException } from "../../common/exception/index.js"
 import { RoleEnum, TokenTypeEnum } from "../../common/enums/index.js"
 import { randomUUID } from "node:crypto"
-import { get, revokeTokenKey } from "./redis.service.js"
+import redis from "./redis.service.js"
 import { HydratedDocument } from "mongoose"
 import { UserModel } from "../../DB/model/user.model.js"
 import { IUser } from "../interfaces/user.interface.js"
-
+import { Types } from "mongoose"
 
 /* ============================= */
 /*            TYPES              */
@@ -43,13 +43,12 @@ interface IDecodeTokenInput {
   tokenType?: TokenTypeEnum
 }
 
-interface IDecodedToken extends JwtPayload {
-  sub: string
+interface IDecodedToken {
+  sub: Types.ObjectId,
   aud: [TokenTypeEnum, RoleEnum]
-  jti?: string
+  jti: string
   iat: number
 }
-
 
 
 /* ============================= */
@@ -145,7 +144,7 @@ export const decodeToken = async (
   }
 
   // Check revoked session
-  if (jti && await get(revokeTokenKey({ userId: sub as unknown as number, jti: jti as string }))) {
+  if (jti && await redis.get( redis.revokeTokenKey({ userId: sub as Types.ObjectId, jti: jti as string }))) {
      throw new UnauthorizedException( "Invalid login session" )
   }
 
@@ -200,7 +199,7 @@ export const createloginCredentials = async (
     secret: accessSignature,
     options: {
       issuer,
-audience: [TokenTypeEnum.Access.toString(), user.role.toString()],
+audience: [TokenTypeEnum.Access as unknown as string, user.role as unknown as string],
       expiresIn: access_token_expires_in,
       jwtid
     }
@@ -214,7 +213,7 @@ audience: [TokenTypeEnum.Access.toString(), user.role.toString()],
     secret: refreshSignature,
     options: {
       issuer,
-      audience: [TokenTypeEnum.Refresh.toString(), user.role.toString()],
+      audience: [TokenTypeEnum.Refresh  as unknown as string, user.role as unknown as string],
       expiresIn: refresh_token_expires_in,
       jwtid
     }
